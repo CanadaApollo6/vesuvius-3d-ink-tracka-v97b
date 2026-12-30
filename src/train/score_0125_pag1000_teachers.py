@@ -65,7 +65,8 @@ def main():
     args = ap.parse_args()
 
     meta = json.loads((args.pairs_dir / "meta.json").read_text())
-    assert meta["max_z_pag"] <= 10850.0, f"COMPLIANCE STOP: max_z={meta['max_z_pag']}"
+    if float(meta["max_z_pag"]) > 10850.0:
+        raise RuntimeError(f"COMPLIANCE STOP: max_z={meta['max_z_pag']} exceeds strict 10850 cap!")
     assert_training_crop_safe("PHerc0125", 8000, meta["max_z_pag"])
 
     pag = np.load(args.pairs_dir / "pag_ct.npy")  # (N, 17, 256, 256) uint8

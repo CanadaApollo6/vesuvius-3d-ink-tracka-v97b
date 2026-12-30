@@ -249,11 +249,18 @@ def load_v97_corpus_ram(
                     f"Missing required PHerc1203 z-bounds provenance metadata: expected {data_root / 'paired_1203_v1/meta.json'}"
                 )
             m1203 = json.loads(meta1203_p.read_text())
-            zs = [float(z) for sh in m1203.get("sheets", []) for z in (sh.get("z9_range") or sh.get("z_range") or [])]
-            if not zs:
-                raise ValueError(f"PHerc1203 provenance metadata {meta1203_p} contains no sheet z9_range/z_range entries")
-            z0_1203, z1_1203 = min(zs), max(zs)
-            assert_training_crop_safe("PHerc1203", z0_1203, z1_1203)
+            sheets = m1203.get("sheets") or []
+            if not sheets:
+                raise ValueError(f"PHerc1203 provenance metadata {meta1203_p} contains no sheets")
+            band_pad = 14.0  # +-14 vx extraction band around each sheet centerline
+            for si, sh in enumerate(sheets):
+                zr = sh.get("z9_range") if "z9_range" in sh else sh.get("z_range")
+                if not isinstance(zr, (list, tuple)) or len(zr) != 2:
+                    raise ValueError(f"PHerc1203 sheet[{si}] ({sh.get('tag', '?')}) missing 2-element z9_range/z_range in {meta1203_p}")
+                z0_s, z1_s = float(zr[0]), float(zr[1])
+                if not (math.isfinite(z0_s) and math.isfinite(z1_s)) or z1_s < z0_s:
+                    raise ValueError(f"PHerc1203 sheet[{si}] has invalid bounds {zr} in {meta1203_p}")
+                assert_training_crop_safe("PHerc1203", z0_s - band_pad, z1_s + band_pad)
         else:
             assert_training_crop_safe(sc, 0, 10000)
         sd = distill_dir / name

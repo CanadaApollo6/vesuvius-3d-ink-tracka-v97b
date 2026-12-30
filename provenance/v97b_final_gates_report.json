@@ -1,0 +1,274 @@
+{
+  "gate_a_e2e_and_profile": {
+    "stage_ms_det": {
+      "fetch": 32.2,
+      "m7": 1234.0,
+      "geom": 719.2,
+      "studio": 2518.7,
+      "pu": 528.3,
+      "splat": 361.9,
+      "total_gpu": 5338.7
+    },
+    "cudnn_bench_med_ms": 5369.2,
+    "cudnn_bench_max_diff": 0,
+    "runner_full": {
+      "shape_zyx": [
+        19416,
+        7948,
+        7948
+      ],
+      "box_xyz": [
+        [
+          3264,
+          3264,
+          7488
+        ],
+        [
+          3456,
+          3456,
+          7872
+        ]
+      ],
+      "pixel_um": 9.362,
+      "side_um": 2396.67,
+      "cube_size": 256,
+      "stride": 192,
+      "blend": "supw",
+      "bcc": true,
+      "strip_width": 4,
+      "mode": "add_stu2_pu",
+      "studio_checkpoint": "/content/tracka_v97/weights/v97_studio_decsharp.safetensors",
+      "pu_checkpoint": "stock(bhand+soup50)",
+      "m7_tta2": true,
+      "tta2_studio": false,
+      "relief_keep": 0.3,
+      "direct_m7": "auto",
+      "umbilicus": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0211/representations/umbilicus/20250821151803-umbilicus-20260808112626.json",
+      "tiles": 2,
+      "uncompressed_GiB": 0.0132,
+      "total": 2,
+      "written": 2,
+      "verified": 0,
+      "crops": 24,
+      "seconds": 151.01
+    },
+    "runner_resume": {
+      "shape_zyx": [
+        19416,
+        7948,
+        7948
+      ],
+      "box_xyz": [
+        [
+          3264,
+          3264,
+          7488
+        ],
+        [
+          3456,
+          3456,
+          7872
+        ]
+      ],
+      "pixel_um": 9.362,
+      "side_um": 2396.67,
+      "cube_size": 256,
+      "stride": 192,
+      "blend": "supw",
+      "bcc": true,
+      "strip_width": 4,
+      "mode": "add_stu2_pu",
+      "studio_checkpoint": "/content/tracka_v97/weights/v97_studio_decsharp.safetensors",
+      "pu_checkpoint": "stock(bhand+soup50)",
+      "m7_tta2": true,
+      "tta2_studio": false,
+      "relief_keep": 0.3,
+      "direct_m7": "auto",
+      "umbilicus": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0211/representations/umbilicus/20250821151803-umbilicus-20260808112626.json",
+      "tiles": 2,
+      "uncompressed_GiB": 0.0132,
+      "total": 2,
+      "written": 0,
+      "verified": 2,
+      "crops": 0,
+      "seconds": 0.01
+    },
+    "shard_merge_max_diff": 0,
+    "e2e_max_val": 244,
+    "e2e_nz_pct": 33.591
+  },
+  "gate_c_5scroll_polarity": {
+    "frames_ok": 121,
+    "frames_total": 142,
+    "accuracy_pct": 85.21,
+    "by_reason": {
+      "geom_fwd": {
+        "ok": 115,
+        "total": 134,
+        "acc_pct": 85.8
+      },
+      "geom_rev": {
+        "ok": 1,
+        "total": 1,
+        "acc_pct": 100.0
+      },
+      "ink_fwd": {
+        "ok": 4,
+        "total": 4,
+        "acc_pct": 100.0
+      },
+      "ink_rev": {
+        "ok": 1,
+        "total": 3,
+        "acc_pct": 33.3
+      }
+    },
+    "cube_corr_mean": 0.8213,
+    "cube_corr_min": 0.0957,
+    "disagree_cube_corrs": [
+      0.378,
+      0.3641,
+      0.9353,
+      0.3343,
+      0.354,
+      0.1155,
+      0.8886,
+      0.3993,
+      0.273,
+      0.2412,
+      0.8913,
+      0.327,
+      0.3186,
+      0.3495,
+      0.0957,
+      0.2931,
+      0.4789,
+      0.9792,
+      0.4609
+    ],
+    "per_scroll": {
+      "0211_res_wide": {
+        "scroll": "PHerc0211",
+        "frames_ok": 18,
+        "frames_total": 32,
+        "accuracy_pct": 56.25,
+        "by_reason": {
+          "geom_fwd": {
+            "ok": 17,
+            "total": 30
+          },
+          "ink_fwd": {
+            "ok": 1,
+            "total": 1
+          },
+          "ink_rev": {
+            "ok": 0,
+            "total": 1
+          }
+        },
+        "cube_corr_mean": 0.5668,
+        "cube_corr_min": 0.1155,
+        "disagree_cube_corrs": [
+          0.378,
+          0.3641,
+          0.9353,
+          0.3343,
+          0.354,
+          0.1155,
+          0.8886,
+          0.3993,
+          0.273,
+          0.2412,
+          0.8913,
+          0.327
+        ]
+      },
+      "0125_res_wide": {
+        "scroll": "PHerc0125",
+        "frames_ok": 21,
+        "frames_total": 26,
+        "accuracy_pct": 80.77,
+        "by_reason": {
+          "geom_fwd": {
+            "ok": 21,
+            "total": 25
+          },
+          "ink_rev": {
+            "ok": 0,
+            "total": 1
+          }
+        },
+        "cube_corr_mean": 0.7526,
+        "cube_corr_min": 0.0957,
+        "disagree_cube_corrs": [
+          0.3186,
+          0.3495,
+          0.0957,
+          0.2931,
+          0.4789
+        ]
+      },
+      "0800_res_wide": {
+        "scroll": "PHerc0800",
+        "frames_ok": 31,
+        "frames_total": 32,
+        "accuracy_pct": 96.88,
+        "by_reason": {
+          "geom_fwd": {
+            "ok": 31,
+            "total": 32
+          }
+        },
+        "cube_corr_mean": 0.9981,
+        "cube_corr_min": 0.9792,
+        "disagree_cube_corrs": [
+          0.9792
+        ]
+      },
+      "0826_res_wide": {
+        "scroll": "PHerc0826",
+        "frames_ok": 21,
+        "frames_total": 22,
+        "accuracy_pct": 95.45,
+        "by_reason": {
+          "geom_fwd": {
+            "ok": 20,
+            "total": 21
+          },
+          "geom_rev": {
+            "ok": 1,
+            "total": 1
+          }
+        },
+        "cube_corr_mean": 0.9259,
+        "cube_corr_min": 0.4609,
+        "disagree_cube_corrs": [
+          0.4609
+        ]
+      },
+      "1203_res_wide": {
+        "scroll": "PHerc1203",
+        "frames_ok": 30,
+        "frames_total": 30,
+        "accuracy_pct": 100.0,
+        "by_reason": {
+          "geom_fwd": {
+            "ok": 26,
+            "total": 26
+          },
+          "ink_fwd": {
+            "ok": 3,
+            "total": 3
+          },
+          "ink_rev": {
+            "ok": 1,
+            "total": 1
+          }
+        },
+        "cube_corr_mean": 1.0,
+        "cube_corr_min": 1.0,
+        "disagree_cube_corrs": []
+      }
+    }
+  }
+}

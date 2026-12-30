@@ -8,6 +8,7 @@ touching phantoms, and performs smooth 2D depth warps + m7 hole synthesis vector
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -19,23 +20,20 @@ import torch
 import torch.nn.functional as F
 
 TRACKA = Path(os.environ.get("TRACKA_ROOT", str(Path(__file__).resolve().parent.parent)))
-sys.path.insert(0, str(TRACKA))
-sys.path.insert(0, str(TRACKA / "snapnet"))
+for p in (TRACKA, TRACKA / "src", TRACKA / "snapnet"):
+    if p.exists() and str(p) not in sys.path:
+        sys.path.insert(0, str(p))
 
 from snapnet import SnapNet  # noqa: E402
 
-PATCH_ROOT = TRACKA / "data/native_patches_v1"
-OUT_DIR = TRACKA / "snapnet/runs/v3_unclamped"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-
-def load_pitch4_ram(scroll_names: tuple[str, ...]) -> list[tuple[str, torch.Tensor]]:
+def load_pitch4_ram(patch_root: Path, scroll_names: tuple[str, ...]) -> list[tuple[str, torch.Tensor]]:
     """Pre-downsample all compliant patches 256->64 (4x4 mean = pitch-4, 37 um/px) into CPU float16 RAM."""
     out = []
     for name in scroll_names:
-        p = PATCH_ROOT / name / "ct.npy"
+        p = patch_root / name / "ct.npy"
         if not p.exists():
-            continue
+            raise FileNotFoundError(f"Missing required SnapNet training scroll corpus: {p}")
         arr = np.load(p, mmap_mode="r")
         N = len(arr)
         buf = np.empty((N, 25, 64, 64), dtype=np.float16)
@@ -199,16 +197,34 @@ def eval_unseen_306b(model: SnapNet, slab25_306b: np.ndarray, device: str = "cud
 
 
 def main():
-    device = "cuda"
-    torch.backends.cudnn.benchmark = True
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--data-root", type=Path, default=TRACKA / "data/native_patches_v1", help="Directory containing compliant non-GP native_patches_v1 scroll folders")
+    ap.add_argument("--oracle", type=Path, default=TRACKA / "oracle_306b/306b_oracle_slab25.npy", help="Path to unseen non-GP 306B oracle slab (.npy)")
+    ap.add_argument("--out", type=Path, default=TRACKA / "outputs/snapnet_v3", help="Output directory for snapnet_best.pth and train_history.json")
+    ap.add_argument("--epochs", type=int, default=30)
+    args = ap.parse_args()
+
+    out_dir = args.out
+    out_dir.mkdir(parents=True, exist_ok=True)
+    oracle_p = args.oracle
+    if not oracle_p.is_file():
+        alt = TRACKA / "cache/306b_oracle_slab25.npy"
+        if alt.is_file():
+            oracle_p = alt
+        else:
+            raise FileNotFoundError(f"Required 306B oracle slab not found at {args.oracle} (or fallback {alt})")
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    if device == "cuda":
+        torch.backends.cudnn.benchmark = True
     t0 = time.time()
     print("=== Loading pitch-4 native 8-9um scrolls into RAM ===", flush=True)
-    scrolls = load_pitch4_ram(("PHerc0139", "PHerc0009B", "PHerc0500P2", "PHerc0814", "PHerc0343P"))
-    slab306 = np.load(TRACKA / "cache/306b_oracle_slab25.npy")
+    scrolls = load_pitch4_ram(args.data_root, ("PHerc0139", "PHerc0009B", "PHerc0500P2", "PHerc0814", "PHerc0343P"))
+    slab306 = np.load(oracle_p)
 
     model = SnapNet(in_ch=2, depth=17, max_shift=3.5, smooth_sigma_cells=2.0).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=2e-3, weight_decay=1e-4)
-    epochs = 30
+    epochs = args.epochs
     steps_per_ep = 120
     bs = 48
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs * steps_per_ep, eta_min=5e-5)
@@ -251,22 +267,24 @@ def main():
         sc = 0.5 * ev["snap_m7_rmse"] + 0.5 * ev["snap_ct_rmse"]
         if sc < best_score:
             best_score = sc
-            torch.save({"model": model.state_dict(), "eval_306b": ev, "epoch": ep}, OUT_DIR / "snapnet_best.pth")
+            torch.save({"model": model.state_dict(), "eval_306b": ev, "epoch": ep}, out_dir / "snapnet_best.pth")
 
     # Benchmark 30-sheet (80x80) GPU latency
     model.eval()
     dummy = torch.randn(30, 2, 17, 80, 80, device=device)
-    with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
+    with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16, enabled=(device == "cuda")):
         for _ in range(5):
             _ = model(dummy)
-        torch.cuda.synchronize()
+        if device == "cuda":
+            torch.cuda.synchronize()
         ts = time.perf_counter()
         for _ in range(30):
             _ = model(dummy)
-        torch.cuda.synchronize()
+        if device == "cuda":
+            torch.cuda.synchronize()
         ms_30 = (time.perf_counter() - ts) / 30.0 * 1000.0
     print(f"\nDONE! SnapNet 30-sheet (80x80) GPU latency={ms_30:.2f} ms/cube | best_306b_rmse={best_score:.4f} (total {time.time()-t0:.1f}s)", flush=True)
-    (OUT_DIR / "train_history.json").write_text(json.dumps({"history": history, "ms_30sheets": round(ms_30, 2)}, indent=2))
+    (out_dir / "train_history.json").write_text(json.dumps({"history": history, "ms_30sheets": round(ms_30, 2)}, indent=2))
 
 
 if __name__ == "__main__":

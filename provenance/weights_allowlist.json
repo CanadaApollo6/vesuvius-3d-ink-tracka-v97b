@@ -1,8 +1,8 @@
 {
   "checkpoint_best.pth": {
     "role": "3D papyrus surface segmentation (m7)",
-    "upstream": "Vesuvius Challenge official m7 surface model (explicitly allowed by OFFICIAL_RULES.md)",
-    "license": "MIT",
+    "upstream": "Vesuvius Challenge official m7 surface model (https://huggingface.co/scrollprize/surface_m7_nnunet @ cd83ccf7; explicitly allowed by OFFICIAL_RULES.md)",
+    "license": "Apache-2.0",
     "reserved_overlap": "none",
     "sha256": "17465b77591b794638e671f1a9f79c4cf1e79821f302e6fc235e3725e5da7d7e",
     "size_bytes": 820473701

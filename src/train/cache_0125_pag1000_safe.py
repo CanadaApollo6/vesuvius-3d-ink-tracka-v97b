@@ -108,7 +108,8 @@ def main():
         x0, y0, z0 = float(g[v, 0].min()), float(g[v, 1].min()), float(g[v, 2].min())
         x1, y1, z1 = float(g[v, 0].max()), float(g[v, 1].max()), float(g[v, 2].max())
         # Enforce both compliance guard AND strict disjointness from 0125_fl (Z >= 11,459)!
-        assert z1 <= 10850.0, f"Winding {sid} Z1={z1} exceeds strict 10850 cap!"
+        if z1 > 10850.0:
+            raise RuntimeError(f"COMPLIANCE STOP: Winding {sid} Z1={z1} exceeds strict 10850 cap!")
         assert_training_crop_safe("PHerc0125", z0 - 20.0, z1 + 45.0)
 
         # Build sub-voxel-aligned PAG1000 coordinates via pure-Z quadratic shift dz(z)

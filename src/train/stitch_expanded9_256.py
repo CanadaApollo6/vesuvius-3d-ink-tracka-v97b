@@ -42,7 +42,8 @@ def main():
     by_scroll: dict[str, list[dict]] = {}
     for s in segs_meta:
         sc = s["scroll"]
-        assert sc not in BLOCKED, f"COMPLIANCE STOP: {sc}"
+        if sc in BLOCKED:
+            raise RuntimeError(f"COMPLIANCE STOP: blocked scroll {sc}")
         assert_training_crop_safe(sc, 0, 10000)
         sdir = E9_ROOT / "prepared" / s["id"]
         if not (sdir / "ct-tiles.blosc").exists() or not (sdir / "mask.png").exists():

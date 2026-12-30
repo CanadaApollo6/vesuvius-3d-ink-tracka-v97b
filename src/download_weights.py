@@ -2,8 +2,8 @@
 """Download, reconstruct, and SHA-256-verify all weights required for Track A v9.7b inference.
 
 Fetches exact commit-pinned public upstream checkpoints:
-  - checkpoint_best.pth (Vesuvius m7 surface segmentation, MIT)
-  - studio_model.py + studio-multiscroll-cpt-20261023-ema.safetensors (Studio-CPT base, CC BY-NC 4.0)
+  - checkpoint_best.pth (Vesuvius m7 surface segmentation, Apache-2.0)
+  - studio_model.py + studio-multiscroll-cpt-20261023-ema.safetensors (Studio-CPT base, MIT code / CC BY-NC 4.0 weights)
   - reader-pu-bhand.pth + reader-pu-deconly-soup50.pth (ScribblePU pair, MIT)
 
 And our compliant submission checkpoints (from --release-repo on Hugging Face or --local-artifacts-dir):
@@ -70,7 +70,7 @@ UPSTREAM_PUBLIC = [
 ]
 
 DEFAULT_RELEASE_REPO = "CanadaApollo6/vesuvius-3d-ink-tracka-v97b"
-DEFAULT_RELEASE_REVISION = "7b19fcc8276d1954b558dc13554015eda1d31a77"
+DEFAULT_RELEASE_REVISION = "423873e6861706419579d2a7b6abbaff73aa53b4"
 
 SUBMISSION_WEIGHTS = [
     ("snapnet_v3_best.pth", "snapnet_v3_best.pth"),
