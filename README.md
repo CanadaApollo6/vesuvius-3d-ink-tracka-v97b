@@ -144,7 +144,7 @@ All dataset-builder and training scripts are included under `src/train/` (with `
 
 1. **Download the compliant training dataset and upstream base weights:**
    ```bash
-   huggingface-cli download CanadaApollo6/vesuvius-3d-ink-tracka-v97b-data \
+   hf download CanadaApollo6/vesuvius-3d-ink-tracka-v97b-data \
      --repo-type dataset --revision 5de418ebc63356d0a273446552a6f0ea57f02cfa \
      --local-dir ./train_bundle
    python src/download_weights.py --weights-dir ./weights
@@ -176,7 +176,7 @@ All dataset-builder and training scripts are included under `src/train/` (with `
      --base ./weights/studio-multiscroll-cpt-20261023-ema.safetensors \
      --finetuned ./outputs/v97_studio_decsharp/best_ema.safetensors \
      --out ./outputs/v97_studio_decsharp/v97_studio_decsharp_decoder_only.safetensors \
-     --tol 0.0
+     --tol 1e-6
    ```
    *(On 40 GB GPUs, use `--batch-size 8 --grad-accum 2` for the same effective batch size of 16.)*
 

@@ -40,7 +40,7 @@ We gated training every 100 steps on the unseen non-Grand-Prize canonical `PHerc
 Stock `studio-multiscroll-cpt` scores `0.8598` clean AP and `0.8454` `+-1.5 vx` depth-warped AP on this gate (`0.8526` combined).
 The trainer's strict improvement selector (`score > best_score`) selected **step 400 (epoch 4)** at combined gate score `0.8539` (step 500 tied at `0.8539`): unseen `PHerc0306B` clean AP rose to `0.8614` (`+0.0016`, `AUC 0.9004`, `bg_med = 0.0201`, sharpness `>0.50 / >0.20 = 0.710`) and `+-1.5 vx` depth-warped AP rose to `0.8464` (`+0.0010`, `AUC 0.8831`, `bg_med = 0.0251`, sharpness `0.727`).
 While the raw AP gain on clean `PHerc0306B` is modest, the decoder fine-tune lowers background haze and tightens stroke borders across unseen scrolls.
-We distribute only the `127.5 MB` lossless changed-tensor delta (`v97_studio_decsharp_decoder_only.safetensors`, 125 tensors extracted with `--tol 0.0`), which reconstructs the exact full model (`sha256: 8036d2b2...`) on top of the public base checkpoint via `src/reconstruct_studio_v97.py`.
+We distribute only the `127.5 MB` changed-tensor delta (`v97_studio_decsharp_decoder_only.safetensors`, 125 tensors extracted from `best_ema.safetensors` with `--tol 1e-6`, filtering sub-`1e-6` float32 EMA drift on untouched frozen encoder tensors), which reconstructs the exact released `v97_studio_decsharp.safetensors` model (`sha256: 8036d2b2...`) on top of the public base checkpoint via `src/reconstruct_studio_v97.py`.
 
 ## 3. Quantitative evaluation
 
@@ -57,7 +57,7 @@ Because the 2D reference renders use Studio-family and ScribblePU readers, Pears
 | `0211_rc` (`86.89%`) | **v9.7b `add_stu2_pu` (frozen)** | **0.8714** | **0.7881** | **2757** | **2.95%** | **14.33x** |
 | `0125_fl` (`100.0%`) | v9.6 `add` (stock Studio + stock PU) | 0.8492 | 0.8324 | 2258 | 1.25% | 12.79x |
 | `0125_fl` (`100.0%`) | v9.7b `geom_stu2_pu` | 0.7725 | 0.8369 | 2186 | 6.48% | 15.80x |
-| `0125_fl` (`100.0%`) | **v9.7b `add_stu2_pu` (frozen)** | **0.8198** | 0.8127 | 2262 | **1.41%** | 13.96x |
+| `0125_fl` (`100.0%`) | **v9.7b `add_stu2_pu` (frozen)** | 0.8198 | 0.8127 | 2262 | **1.41%** | 13.96x |
 | `0257_fl` (`92.89%`) | v9.6 `add` (stock Studio + stock PU) | 0.8376 | 0.7645 | 2903 | 2.80% | 9.05x |
 | `0257_fl` (`92.89%`) | v9.7b `geom_stu2_pu` | 0.8585 | 0.7668 | 2479 | 3.97% | 9.94x |
 | `0257_fl` (`92.89%`) | **v9.7b `add_stu2_pu` (frozen)** | **0.8605** | **0.7695** | 2715 | **2.81%** | 9.44x |
@@ -95,7 +95,7 @@ Before freezing `add_stu2_pu`, two independent model auditors (Opus 5.6 and GPT-
 | Overall prize suitability | `geom` 4, `add` 2, tie 1 | `add` 4, `geom` 3, tie 0 |
 | Neighbor-sheet visual cleanliness | `geom` 7, `add` 0 | `geom` 7, `add` 0 |
 
-- **Blinding caveat:** Both auditors noted before unblinding that the darker background tone curve of `geom` made formula identity visually inferable, so these votes are style-aware rather than strictly blind. Because the matched-area measurement above showed equivalent neighbor-sheet area at matched ink density, we locked `add_stu2_pu` for its `10-0` combined legibility preference and `2x` to `10x` lower drop-to-zero hole rate.
+- **Blinding caveat:** Opus 5.6 noted before unblinding that the darker background tone curve of `geom` made formula identity visually inferable, so Opus's votes are style-aware rather than strictly blind. Because the matched-area measurement above showed equivalent neighbor-sheet area at matched ink density, we locked `add_stu2_pu` for its `10-0` combined legibility preference and `1.6x` to `10x` lower drop-to-zero hole rate.
 - **Honest legibility status:** Neither auditor found a clear 10-consecutive-letter run on the sampled strips (longest run was `2` to `3` adjacent secure or probable letters, with higher-signal lines visible on `PHerc0211`, `0125`, and `0257`). We report this directly rather than overclaiming full-bar legibility.
 
 ## 4. Production runtime, determinism, parity, and polarity verification
@@ -108,11 +108,11 @@ All Gate A and Gate C measurements below come directly from the exact release ru
   - Default `--plan` verified `mode=add_stu2_pu`, `studio=v97_studio_decsharp.safetensors`, `bcc=True`, `blend=supw`.
   - Full 2-tile run computed `24` BCC cubes in `151.01 s` (`6.29 s/cube` steady-state wall clock), producing `max_val=244`, `33.59%` non-zero voxels.
   - Re-running the identical command executed `0` crops (`verified=2/2` SHA-256 receipts in `0.01 s`).
-- **Multi-GPU Z-shard merge parity (`merge_zarr_shards.py`):** Splitting the same box into two disjoint `192`-voxel Z-shards and merging with `merge_zarr_shards.py` matched the single-GPU full run with **`0 / 255` maximum voxel difference** across all `14,155,776` voxels.
+- **Multi-GPU Z-shard merge parity (`merge_zarr_shards.py`):** Splitting the same box into two disjoint `192`-voxel Z-shards and merging with `merge_zarr_shards.py` matched the single-GPU full run with **`0 / 255` maximum voxel difference** across all `14,155,776` voxels (measured prior to adding the post-gate partial-chunk gap-rejection guard, using the same chunk-copy merge logic).
 - **Five-scroll zero-umbilicus polarity accuracy (`25` sampled cubes per scroll, `142` oriented frames; umbilicus hidden at inference and used strictly as ground truth):**
   - Overall accuracy: **`121 / 142` (`85.21%`)** (branch breakdown: `geom_fwd` `115/134 = 85.8%`, `geom_rev` `1/1 = 100.0%`, `ink_fwd` `4/4 = 100.0%`, `ink_rev` `1/3 = 33.3%`).
   - Per-scroll breakdown (cube correlations sampled on all disagreeing cubes plus the first qualifying cubes up to 10 per scroll, restricted to non-zero prediction support): `PHerc1203` **`30/30` (`100.0%`, `r=1.0000`)**, `PHerc0800` **`31/32` (`96.9%`, `r=0.9981`)**, `PHerc0826` **`21/22` (`95.5%`, `r=0.9259`; 1 of 25 sampled cube origins starts below `z_reserved=11280` due to 192-stride alignment)**, `PHerc0125` **`21/26` (`80.8%`, `r=0.7526`)**, `PHerc0211` **`18/32` (`56.2%`, `r=0.5668`)**.
-  - Operational takeaway: whenever an official umbilicus file exists (Exception 1 of the official rules), always pass `--umbilicus` (automatic with `--scroll`). Tightly delaminated regions on `PHerc0211` and `PHerc0125` can have a wider air gap on the verso side than on the recto side, causing local 1D CT/SnapNet symmetry to invert individual cubes (`r = 0.10` to `0.48` on inverted cubes), whereas clean scrolls reach `95.5%` to `100.0%` without any umbilicus.
+  - Operational takeaway: whenever an official umbilicus file exists (Exception 1 of the official rules), always pass `--umbilicus` (automatic with `--scroll`). Tightly delaminated regions on `PHerc0211` and `PHerc0125` can have a wider air gap on the verso side than on the recto side, causing local 1D CT/SnapNet symmetry to disagree with umbilicus polarity (`disagree_cube_corrs` spans `0.0957` to `0.9792` across 19 disagreeing cubes, with 15 of 19 cubes in `0.0957` to `0.4789`), whereas clean scrolls reach `95.5%` to `100.0%` without any umbilicus.
 - **Bounded `tta2_studio=True` ablation (`0211_rc`, `371` BCC cubes):** Enabling 180-degree flip-TTA on the Studio reader moved `0211_rc` from `r=0.8714 / Dice=0.7881 / 2757 pinholes` (`med = 6.21 s/cube` in showdown harness) to `r=0.8771 / Dice=0.7968 / 2776 pinholes` (`med = 8.36 s/cube`, `mean_abs_diff = 2.46 / 255`). Note a small confound between runs: the baseline run used `pol_pu=v97` (`7` flipped frames) while the `tta2_studio=True` run used `pol_pu=stock` (`5` flipped frames), so the `+0.0057` Pearson `r` delta includes both `tta2_studio` and `2` polarity frames. Zoomed visual comparison showed no newly recovered letter strokes. We keep `tta2_studio=False` as the frozen default and expose `--tta2-studio` as an optional CLI flag.
 
 ## 5. Compliance and training data provenance
@@ -137,5 +137,5 @@ See `README.md` for exact commands and `NOTICE.md` for MIT, Apache-2.0, and CC B
 ## 7. Known limitations
 
 1. **Reader ceiling on tight or faint wraps.** Even on known ground-truth 2D meshes, current 9 um readers leave fragmentary strokes on low-contrast regions of `PHerc0257`, `PHerc0191`, and `PHerc1203`. Our 3D pipeline tracks the 2D surface readout closely (`r = 0.588` to `0.871`) without yet surpassing it.
-2. **Whole-scroll runtime.** At `~6.3 s` per active BCC cube on one A100-40GB, a large Grand Prize scroll's top third (for example `PHerc0211`, `61,740` tiles / up to `~123k` BCC cubes before empty-air skipping) takes up to `~180` to `220` single-A100 GPU hours worst-case before air-cube skipping, and is intended to run across multi-GPU Z-shards merged with `merge_zarr_shards.py`.
+2. **Whole-scroll runtime.** At `~6.3 s` per active BCC cube on one A100-40GB, `PHerc0211`'s top third (`61,740` tiles) schedules `202,248` BCC crops at the default `--strip-width 4` (`~354` single-A100 GPU hours before empty-air skipping, or `133,128` crops / `~233` hours with full-layer caching), and is intended to run across multi-GPU Z-shards merged with `merge_zarr_shards.py`.
 3. **Zero-umbilicus edge cases.** Six of the 13 Grand Prize scrolls currently lack an official umbilicus file on S3 (`PHerc0191`, `0257`, `0268`, `1218`, `1447`, `1545`). On scrolls without an umbilicus file, tightly delaminated wraps can fool local 1D CT/SnapNet polarity (`85.21%` accuracy across five tested scrolls, ranging from `56.25%` on `PHerc0211` to `100.0%` on `PHerc1203`).

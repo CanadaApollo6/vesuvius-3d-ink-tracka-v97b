@@ -30,7 +30,7 @@ def main() -> None:
     ap.add_argument("--base", type=Path, required=True, help="Base studio-multiscroll-cpt-20261023-ema.safetensors")
     ap.add_argument("--finetuned", type=Path, required=True, help="Full fine-tuned best_ema.safetensors")
     ap.add_argument("--out", type=Path, required=True, help="Output delta safetensors path")
-    ap.add_argument("--tol", type=float, default=0.0, help="Max abs diff threshold for unchanged frozen tensors (0.0 extracts the exact 125-tensor lossless delta)")
+    ap.add_argument("--tol", type=float, default=1e-6, help="Max abs diff threshold for unchanged frozen tensors (1e-6 reproduces the exact 125-tensor delta from best_ema.safetensors)")
     args = ap.parse_args()
 
     base = load_file(str(args.base))

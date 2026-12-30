@@ -32,6 +32,7 @@ def merge_shards(shards: list[Path], out: Path, *, link: bool = False, allow_gap
     base_blend = None
     box_lo = [10**9, 10**9, 10**9]
     box_hi = [-1, -1, -1]
+    shard_boxes: list[tuple[list[int], list[int], Path]] = []
     seen_chunks: dict[str, tuple[bytes | None, Path]] = {}
 
     for sd in shards:
@@ -52,7 +53,10 @@ def merge_shards(shards: list[Path], out: Path, *, link: bool = False, allow_gap
         else:
             if za != base_zarray or at["identity"] != base_identity or at["grid"] != base_grid or at["blend"] != base_blend:
                 raise ValueError(f"Shard {sd} metadata disagrees with {shards[0]}")
-        lo, hi = at["box_xyz"]
+        lo, hi = [int(v) for v in at["box_xyz"][0]], [int(v) for v in at["box_xyz"][1]]
+        if any(hi[k] <= lo[k] for k in range(3)):
+            raise ValueError(f"Shard {sd} has degenerate box_xyz={at['box_xyz']}")
+        shard_boxes.append((lo, hi, sd))
         for k in range(3):
             box_lo[k] = min(box_lo[k], lo[k])
             box_hi[k] = max(box_hi[k], hi[k])
@@ -87,8 +91,41 @@ def merge_shards(shards: list[Path], out: Path, *, link: bool = False, allow_gap
                     if cname not in shard_names:
                         raise RuntimeError(f"Corrupt shard {sd}: missing chunk receipt {cname} for declared box_xyz={at['box_xyz']}")
 
-    # Verify contiguous coverage across the entire merged bounding box unless --allow-gaps is passed
+    # Verify contiguous voxel & chunk coverage across the entire merged bounding box unless --allow-gaps is passed
     if not allow_gaps:
+        # 1. Every interior shard face (strictly inside [box_lo, box_hi]) MUST be aligned to the chunk stride
+        #    so partial-chunk gaps (e.g. [0, 128) + [192, 384) inside 192-vx chunks) can never slip past!
+        chunk_xyz = (int(base_zarray["chunks"][2]), int(base_zarray["chunks"][1]), int(base_zarray["chunks"][0]))
+        for lo, hi, sd in shard_boxes:
+            for k, ax in enumerate(("x", "y", "z")):
+                if lo[k] > box_lo[k] and (lo[k] % chunk_xyz[k] != 0):
+                    raise RuntimeError(
+                        f"Unaligned interior shard start {ax}0={lo[k]} in {sd} (chunk stride={chunk_xyz[k]}); "
+                        "split shards strictly on stride-aligned boundaries or pass --allow-gaps."
+                    )
+                if hi[k] < box_hi[k] and (hi[k] % chunk_xyz[k] != 0):
+                    raise RuntimeError(
+                        f"Unaligned interior shard end {ax}1={hi[k]} in {sd} (chunk stride={chunk_xyz[k]}); "
+                        "split shards strictly on stride-aligned boundaries or pass --allow-gaps."
+                    )
+
+        # 2. Verify exact 3D voxel-box union covers 100% of [box_lo, box_hi) (zero interior gaps or missing slabs!)
+        xs = sorted({box_lo[0], box_hi[0]} | {v for lo, hi, _ in shard_boxes for v in (lo[0], hi[0])})
+        ys = sorted({box_lo[1], box_hi[1]} | {v for lo, hi, _ in shard_boxes for v in (lo[1], hi[1])})
+        zs = sorted({box_lo[2], box_hi[2]} | {v for lo, hi, _ in shard_boxes for v in (lo[2], hi[2])})
+        for iz in range(len(zs) - 1):
+            zc = 0.5 * (zs[iz] + zs[iz + 1])
+            for iy in range(len(ys) - 1):
+                yc = 0.5 * (ys[iy] + ys[iy + 1])
+                for ix in range(len(xs) - 1):
+                    xc = 0.5 * (xs[ix] + xs[ix + 1])
+                    if not any(lo[0] <= xc <= hi[0] and lo[1] <= yc <= hi[1] and lo[2] <= zc <= hi[2] for lo, hi, _ in shard_boxes):
+                        raise RuntimeError(
+                            f"Incomplete voxel coverage across merged box_xyz={[box_lo, box_hi]}: "
+                            f"uncovered region x=[{xs[ix]},{xs[ix+1]}), y=[{ys[iy]},{ys[iy+1]}), z=[{zs[iz]},{zs[iz+1]})."
+                        )
+
+        # 3. Verify every expected chunk receipt exists in seen_chunks
         cz_s, cy_s, cx_s = (int(c) for c in base_zarray["chunks"])
         missing = []
         for cz in range(int(box_lo[2]) // cz_s, (int(box_hi[2]) - 1) // cz_s + 1):
@@ -189,7 +226,7 @@ def _self_test() -> None:
             merge_shards([s0, s2], root / "gap_merged")
             raise AssertionError("Expected gap failure when omitting middle shard")
         except RuntimeError as e:
-            if "Incomplete shard coverage" not in str(e):
+            if "Incomplete voxel coverage" not in str(e) and "Incomplete shard coverage" not in str(e):
                 raise
 
         # 3. Deleted receipt inside a shard MUST fail
@@ -200,7 +237,16 @@ def _self_test() -> None:
             if "missing chunk receipt" not in str(e):
                 raise
 
-    print("merge_zarr_shards.py self-test PASSED (contiguous 3-shard merge + gap rejection + deleted-receipt rejection)!")
+        # 4. Partial-chunk interior gap ([0, 128) + [192, 384) inside 192-vx chunks) MUST fail!
+        s0_partial = _make_shard("s0_partial", 0, 128, b"A" * 16)
+        try:
+            merge_shards([s0_partial, s1], root / "partial_gap_merged")
+            raise AssertionError("Expected failure on partial-chunk interior gap [0,128)+[192,384)")
+        except RuntimeError as e:
+            if "Unaligned interior shard" not in str(e) and "Incomplete voxel coverage" not in str(e):
+                raise
+
+    print("merge_zarr_shards.py self-test PASSED (contiguous 3-shard merge + gap rejection + partial-chunk gap rejection + deleted-receipt rejection)!")
 
 
 def main() -> None:
