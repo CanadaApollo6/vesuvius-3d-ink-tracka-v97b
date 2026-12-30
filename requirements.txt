@@ -1,0 +1,16 @@
+# PyTorch 2.6.0 + CUDA 12.4 is provided by the base image (pytorch/pytorch:2.6.0-cuda12.4-cudnn9-runtime).
+# For bare-metal installs outside Docker, install torch>=2.5,<2.7 first.
+numpy>=1.26,<2.3
+scipy>=1.13,<1.16
+numba>=0.60,<0.62
+numcodecs>=0.13,<0.16
+zarr>=2.18,<3.0
+safetensors>=0.4.5,<0.6
+tifffile>=2024.8,<2026.0
+pillow>=10.4,<12.0
+opencv-python-headless>=4.10,<4.12
+dynamic-network-architectures==0.4.4
+scikit-learn>=1.5,<1.7
+scikit-image>=0.24,<0.26
+huggingface-hub>=0.25,<2.0
+requests>=2.31,<3.0

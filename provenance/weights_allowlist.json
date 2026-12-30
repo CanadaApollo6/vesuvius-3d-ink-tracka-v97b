@@ -1,0 +1,130 @@
+{
+  "checkpoint_best.pth": {
+    "role": "3D papyrus surface segmentation (m7)",
+    "upstream": "Vesuvius Challenge official m7 surface model (explicitly allowed by OFFICIAL_RULES.md)",
+    "license": "MIT",
+    "reserved_overlap": "none",
+    "sha256": "17465b77591b794638e671f1a9f79c4cf1e79821f302e6fc235e3725e5da7d7e",
+    "size_bytes": 820473701
+  },
+  "studio-multiscroll-cpt-20261023-ema.safetensors": {
+    "role": "Primary 16-plane 3D DeepResidualUNet ink reader & distillation teacher",
+    "upstream": "https://github.com/priyankaranke/vesuvius-studio-multiscroll-cpt (tag studio-multiscroll-cpt-20261023; base weights paranke/vesuvius-814-841-9b-resunet-studio-20260926; upstream card reports non-GP scrolls: PHerc0814/0841/0009B + Expanded9 [Paris4/0172/0139/1667/0500P2/MAN5/frags] + Reader v2 [0139/0500P2/0343P/0172]; PHerc0211 held out; note PHerc0841 is in upstream Studio and held out of new training only)",
+    "license": "CC BY-NC 4.0 (weights; upstream code MIT; non-commercial open weights permitted under OFFICIAL_RULES.md)",
+    "reserved_overlap": "none_per_upstream_model_card",
+    "sha256": "ec1f239a9764a6f5d5ed8ec5c217db07cc6c524ededa2467adbc4afd0c0606f5",
+    "size_bytes": 893443724
+  },
+  "studio-softloss-20261023-ema.safetensors": {
+    "role": "Auxiliary comparison / disagreement-filter teacher only (not in primary CPT target mean)",
+    "upstream": "https://github.com/priyankaranke/vesuvius-studio-multiscroll-cpt (tag studio-softloss-20261023; same non-GP corpus as studio-multiscroll-cpt)",
+    "license": "CC BY-NC 4.0 (weights; upstream code MIT; non-commercial open weights permitted under OFFICIAL_RULES.md)",
+    "reserved_overlap": "none_per_upstream_model_card",
+    "sha256": "96b326286e38de99047f7cab36170c53749a18d5f43e5fde0c7c20f2980b0e90",
+    "size_bytes": 893443724
+  },
+  "reader-pu-bhand.pth": {
+    "role": "ScribblePU Local3DStem2DUNet ink reader & v9_distill_bhand_v2 initialization",
+    "upstream": "https://huggingface.co/domenicor046/scribble-pu & https://github.com/DomRusso2/scribble-pu (fine-tuned from official reader-v3 on non-GP hand-labeled scrolls: PHerc0139/0814/1667/Paris4 + 0172 certain-blank)",
+    "license": "MIT",
+    "reserved_overlap": "none_verified_zero_gp_scrolls",
+    "sha256": "9abc43e04af97b1f575efd49cdf66230755f10f3b99618a3ef598a958cb743cc",
+    "size_bytes": 272910951
+  },
+  "reader-pu-deconly-soup50.pth": {
+    "role": "ScribblePU Local3DStem2DUNet ink reader pair",
+    "upstream": "https://huggingface.co/domenicor046/scribble-pu & https://github.com/DomRusso2/scribble-pu (decoder-only soup50 from official reader-v3 on same non-GP hand-labeled scrolls)",
+    "license": "MIT",
+    "reserved_overlap": "none_verified_zero_gp_scrolls",
+    "sha256": "5a966b29ec5ff8eabc23315ac2bffa56525c575537f1b4dc807801ded569130b",
+    "size_bytes": 272913521
+  },
+  "reader-v3.pth": {
+    "role": "Reference Vesuvius team model (explicitly allowed by OFFICIAL_RULES.md)",
+    "upstream": "Vesuvius Challenge official reader-v3",
+    "license": "MIT",
+    "reserved_overlap": "none",
+    "sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a",
+    "size_bytes": 138379659
+  },
+  "reader-v4.pth": {
+    "role": "Reference Vesuvius team model (explicitly allowed by OFFICIAL_RULES.md)",
+    "upstream": "Vesuvius Challenge official reader-v4",
+    "license": "MIT",
+    "reserved_overlap": "none",
+    "sha256": "d3bf96b910916d0a9653aaaf11d6033cbc17b3db32c0130a56084917fab8fecb",
+    "size_bytes": 138383307
+  },
+  "ink_9um_seed42_step075000.pth": {
+    "role": "Reference Vesuvius team model (explicitly allowed by OFFICIAL_RULES.md)",
+    "upstream": "Vesuvius Challenge official ink_9um seed42",
+    "license": "MIT",
+    "reserved_overlap": "none",
+    "sha256": "e635558ae6a1a807a7e5ec1e83adfd45bc3c0ac53883ea43f1d4e085d62a9cab",
+    "size_bytes": 138360039
+  },
+  "ink_9um_seed43_step075000.pth": {
+    "role": "Reference Vesuvius team model (explicitly allowed by OFFICIAL_RULES.md)",
+    "upstream": "Vesuvius Challenge official ink_9um seed43",
+    "license": "MIT",
+    "reserved_overlap": "none",
+    "sha256": "2aeaa85a35ef28d7bc7bf3e848c4a6a91385e9132710927fdba41133c4ecb28f",
+    "size_bytes": 138360231
+  },
+  "snapnet_v3_best.pth": {
+    "role": "Zero-umbilicus recto polarity classifier (trained on 5 non-GP scrolls: PHerc0139, PHerc0009B, PHerc0500P2, PHerc0814, PHerc0343P; 0 GP scrolls)",
+    "upstream": "trained_from_scratch_or_compliant_init_by_this_submission",
+    "license": "MIT",
+    "reserved_overlap": "none_verified_by_compliance_py",
+    "sha256": "f4d1a718b904eb4f3d4b59ca3c4740b7c6562e147a01e1a55894e656b15cd7ca",
+    "size_bytes": 6114737
+  },
+  "v9_distill_bhand_v1.pth": {
+    "role": "v1 peel-invariant Local3DStem2DUNet reader (distilled from CC BY-NC 4.0 Studio + MIT ScribblePU)",
+    "upstream": "trained_from_scratch_or_compliant_init_by_this_submission",
+    "license": "CC BY-NC 4.0",
+    "reserved_overlap": "none_verified_by_compliance_py",
+    "sha256": "cb48717f92268b9f3dd3e511e54d90710bad450852cc9ad7a1ed81c8c3b487f7",
+    "size_bytes": 138357949
+  },
+  "v9_distill_bhand_v2.pth": {
+    "role": "v2 13-scroll CPT+PU+GT consensus peel-invariant Local3DStem2DUNet reader (distilled from CC BY-NC 4.0 Studio-CPT + MIT ScribblePU)",
+    "upstream": "trained_from_scratch_or_compliant_init_by_this_submission",
+    "license": "CC BY-NC 4.0",
+    "reserved_overlap": "none_verified_by_compliance_py",
+    "sha256": "4318702c1289607425fa6e2388bc0e2805eebb059b3b4348dd3fe986391e306b",
+    "size_bytes": 138357949
+  },
+  "rf13_clean_v1.safetensors": {
+    "role": "Compliant RF=13 CT-to-CT phase restorer (PHerc0125 Z=[3200,12234] >=1659 vx below reserved + PHerc0009B)",
+    "upstream": "trained_from_scratch_or_compliant_init_by_this_submission",
+    "license": "MIT",
+    "reserved_overlap": "none_verified_by_compliance_py",
+    "sha256": "623156b3b9197f59f2a74acf5e5046e256afa8d8aa53a387e757857faaaaf67b",
+    "size_bytes": 1785668
+  },
+  "v97_pu_phase15.pth": {
+    "role": "v9.7 phase-invariant BrierNNPU Local3DStem2DUNet ink reader (init: MIT reader-pu-bhand; trained on 14 compliant corpora incl. safe bottom-2/3 PHerc1203 & PHerc0125 RAW->PAG1000; zero mirroring; direct [0,1] output)",
+    "upstream": "trained_from_scratch_or_compliant_init_by_this_submission",
+    "license": "CC BY-NC 4.0 (derived from MIT reader-pu-bhand + CC BY-NC 4.0 Studio-CPT pseudo-labels)",
+    "reserved_overlap": "none_verified_by_compliance_py",
+    "sha256": "f93509ccfb43e34c15292d8e2f7d1d353cd16f0c6be8f4c891b192f28c099ec5",
+    "size_bytes": 138358141
+  },
+  "v97_studio_decsharp.safetensors": {
+    "role": "v9.7 decoder-only BrierNNPU DeepResidualUNet ink reader (frozen Studio-CPT encoder+bottleneck, 31.85M trainable decoder; trained on 14 compliant corpora incl. safe bottom-2/3 PHerc1203 & PHerc0125 RAW->PAG1000; zero mirroring)",
+    "upstream": "trained_from_scratch_or_compliant_init_by_this_submission",
+    "license": "CC BY-NC 4.0",
+    "reserved_overlap": "none_verified_by_compliance_py",
+    "sha256": "8036d2b25bef5adc4397bb54819e5b14bec9faef526b5f1e76ece8de65827ac4",
+    "size_bytes": 893443724
+  },
+  "v97_studio_decsharp_decoder_only.safetensors": {
+    "role": "v9.7 lossless changed-tensor delta (125 tensors / 31.86M params; frozen encoder tensors match studio-multiscroll-cpt within <=2.1e-6 fp32 EMA arithmetic)",
+    "upstream": "trained_from_scratch_or_compliant_init_by_this_submission",
+    "license": "CC BY-NC 4.0",
+    "reserved_overlap": "none_verified_by_compliance_py",
+    "sha256": "990124c4353077ec60e65a852c2f1d7d87670e860eb5532eb85874d69916494c",
+    "size_bytes": 127466948
+  }
+}
